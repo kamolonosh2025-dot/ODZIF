@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
   // Yangi versiya chiqqan bo'lsa, sahifani avtomatik yangilaydi
-  const APP_VERSION = "20261215121931";
+  const APP_VERSION = "20261215110428";
   window.kVer = fetch("version.json?t=" + Date.now(), { cache: "no-store" })
     .then(r => r.json())
     .then(j => {
@@ -2263,7 +2263,7 @@ html.ksp-on .kfall { visibility: hidden; }
   function namHide(ids) { const s = namDel(); ids.forEach(i => s.add(String(i))); try { localStorage.setItem("kamolon_namuna_del", JSON.stringify([...s])); } catch (_) {} }
   async function withNamuna(d) {
     for (const k in d) if (Array.isArray(d[k])) d[k] = d[k].filter(x => !x.sample);
-    return d; // namunalar olib tashlandi (2026-12-15): faqat haqiqiy fikrlar
+    if (!namOn()) return d;
     try {
       if (!namunaP) namunaP = fetch("namuna.json?v=" + APP_VERSION).then(r => r.json()).catch(e => { namunaP = null; throw e; });
       const S = await namunaP, del = namDel();
