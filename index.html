@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
   // Yangi versiya chiqqan bo'lsa, sahifani avtomatik yangilaydi
-  const APP_VERSION = "20261126105244";
+  const APP_VERSION = "20261215094007";
   window.kVer = fetch("version.json?t=" + Date.now(), { cache: "no-store" })
     .then(r => r.json())
     .then(j => {
@@ -2404,13 +2404,67 @@ html.ksp-on .kfall { visibility: hidden; }
     document.querySelectorAll(".amonth").forEach(inp => { inp.max = today().slice(0, 7); inp.value = isMonth ? f.slice(0, 7) : ""; });
   }
 
-  // ===== Excel'ga yuklab olish (rangli, formatlangan) =====
+  // ===== Excel'ga yuklab olish (rangli, formatlangan, 10 varaq + diagrammalar) =====
   let xlsLib = null;
   function loadXlsLib() {
     if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
     if (xlsLib) return xlsLib;
     xlsLib = new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "lib/exceljs.min.js"; sc.onload = () => ok(window.ExcelJS); sc.onerror = () => { xlsLib = null; no(new Error("lib")); }; document.head.appendChild(sc); });
     return xlsLib;
+  }
+  // Diagramma rasmi (Excel ichiga PNG bo'lib qo'yiladi)
+  function xChart(o) {
+    const W = 1200, H = 600, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const g = cv.getContext("2d"), F = "Arial, Helvetica, sans-serif";
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "#E7D3BC"; g.lineWidth = 2; g.strokeRect(1, 1, W - 2, H - 2);
+    g.fillStyle = "#4A120B"; g.font = "bold 30px " + F; g.textAlign = "center"; g.fillText(o.title, W / 2, 46);
+    // Legenda
+    const ser = o.series; let lx = 0; g.font = "22px " + F;
+    const lw = ser.map(s => g.measureText(s.name).width + 50), ltot = lw.reduce((a, b) => a + b, 0);
+    lx = (W - ltot) / 2;
+    if (ser.length > 1) ser.forEach((s, i) => { g.fillStyle = s.color; g.fillRect(lx, 70, 22, 22); g.fillStyle = "#3d2d27"; g.textAlign = "left"; g.fillText(s.name, lx + 30, 89); lx += lw[i]; });
+    const L = 80, R = W - 30, T = ser.length > 1 ? 120 : 90, B = H - 70, cats = o.cats, n = cats.length;
+    let max = o.max;
+    let step = o.step;
+    if (!max) {
+      max = 0; cats.forEach((_, i) => { const v = o.type === "stack" ? ser.reduce((a, s) => a + (+s.data[i] || 0), 0) : Math.max(...ser.map(s => +s.data[i] || 0)); if (v > max) max = v; });
+      max = Math.max(1, max * 1.12); const raw = max / 5, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      step = Math.max(1, [1, 2, 5, 10].find(m => m * mag >= raw) * mag); max = Math.ceil(max / step) * step;
+    }
+    const y = v => B - (v / max) * (B - T);
+    // Panjara
+    g.font = "20px " + F; g.textAlign = "right"; g.strokeStyle = "#EFE4D6"; g.lineWidth = 1;
+    for (let v = 0; v <= max + 1e-9; v += step) { g.beginPath(); g.moveTo(L, y(v)); g.lineTo(R, y(v)); g.stroke(); g.fillStyle = "#6B4A3A"; g.fillText(String(+v.toFixed(1)), L - 10, y(v) + 7); }
+    g.strokeStyle = "#B9A38F"; g.beginPath(); g.moveTo(L, B); g.lineTo(R, B); g.stroke();
+    const slot = (R - L) / n;
+    // Toifa yozuvlari
+    g.fillStyle = "#3d2d27"; g.textAlign = "center"; g.font = (n > 12 ? "16px " : "22px ") + F;
+    const every = n > 16 ? Math.ceil(n / 16) : 1;
+    cats.forEach((c, i) => { if (i % every === 0) g.fillText(c, L + slot * (i + .5), B + 32); });
+    if (o.type === "line") {
+      ser.forEach(s => {
+        g.strokeStyle = s.color; g.lineWidth = 4; g.beginPath();
+        s.data.forEach((v, i) => { const px = L + slot * (i + .5), py = y(+v || 0); i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke();
+        g.fillStyle = s.color; s.data.forEach((v, i) => { g.beginPath(); g.arc(L + slot * (i + .5), y(+v || 0), 6, 0, 7); g.fill(); });
+      });
+    } else if (o.type === "stack") {
+      const bw = Math.min(120, slot * .6);
+      cats.forEach((_, i) => {
+        let acc = 0; const x0 = L + slot * (i + .5) - bw / 2;
+        ser.forEach(s => { const v = +s.data[i] || 0; if (!v) return; g.fillStyle = s.color; g.fillRect(x0, y(acc + v), bw, y(acc) - y(acc + v)); acc += v; });
+        if (acc) { g.fillStyle = "#3d2d27"; g.font = "bold 20px " + F; g.fillText(String(acc), x0 + bw / 2, y(acc) - 8); }
+      });
+    } else {
+      const k = ser.length, gw = slot * .78, bw = gw / k;
+      cats.forEach((_, i) => ser.forEach((s, j) => {
+        const v = s.data[i]; if (v === "" || v == null) return;
+        const x0 = L + slot * i + (slot - gw) / 2 + bw * j;
+        g.fillStyle = s.color; g.fillRect(x0 + 2, y(+v), bw - 4, B - y(+v));
+        if (k <= 2) { g.fillStyle = "#3d2d27"; g.font = "bold 22px " + F; g.fillText(String(v), x0 + bw / 2, y(+v) - 8); }
+      }));
+    }
+    return cv.toDataURL("image/png").split(",")[1];
   }
   async function exportXls() {
     if (!adminData) return;
@@ -2428,23 +2482,61 @@ html.ksp-on .kfall { visibility: hidden; }
       const fill = c => ({ type: "pattern", pattern: "solid", fgColor: { argb: c } });
       const rateFill = n => n >= 5 ? "FFC6EFCE" : n >= 4 ? "FFE2F5D3" : n >= 3 ? "FFFFF2B3" : "FFFFC7CE";
       const rateFont = n => n >= 4 ? "FF14532D" : n >= 3 ? "FF7A5A00" : "FF9C0006";
-      function titleRows(ws, title, ncol) {
+      const npsFill = v => v >= 9 ? "FFC6EFCE" : v >= 7 ? "FFFFF2B3" : "FFFFC7CE";
+      const npsFont = v => v >= 9 ? "FF14532D" : v >= 7 ? "FF7A5A00" : "FF9C0006";
+      function titleRows(ws, title, ncol, full) {
         ws.mergeCells(1, 1, 1, ncol); ws.mergeCells(2, 1, 2, ncol);
-        const t = ws.getCell(1, 1); t.value = "KAMOLON OSH MARKAZI — " + title; t.font = { bold: true, size: 15, color: { argb: GOLD } }; t.fill = fill(MAROON); t.alignment = { vertical: "middle", horizontal: "center" };
+        ws.pageSetup = { orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: .4, right: .4, top: .5, bottom: .5, header: .3, footer: .3 } };
+        const t = ws.getCell(1, 1); t.value = full ? title : "KAMOLON OSH MARKAZI — " + title; t.font = { bold: true, size: 15, color: { argb: GOLD } }; t.fill = fill(MAROON); t.alignment = { vertical: "middle", horizontal: "center" };
         ws.getRow(1).height = 30;
         const d = ws.getCell(2, 1); d.value = "Davr: " + period + "   •   Yuklab olingan: " + new Date().toLocaleString("ru-RU", { timeZone: TZ }); d.font = { italic: true, size: 10, color: { argb: "FF6B4A3A" } }; d.fill = fill("FFFBEFD9"); d.alignment = { horizontal: "center" };
       }
       function header(ws, rowNo, names) {
-        const r = ws.getRow(rowNo); r.values = names; r.height = 22;
+        const r = ws.getRow(rowNo); r.values = names; r.height = names.some(h => h.length > 12) ? 44 : 26;
         r.eachCell(c => { c.font = { bold: true, color: { argb: GOLD } }; c.fill = fill("FF6B1D12"); c.alignment = { vertical: "middle", horizontal: "center", wrapText: true }; c.border = border; });
+      }
+      // Oddiy jadval qatori: zebra fon, chegara, markazlash
+      function bodyRow(ws, rowNo, vals, i, opt) {
+        opt = opt || {};
+        const r = ws.getRow(rowNo); r.values = vals.map(v => v == null ? "" : v);
+        for (let col = 1; col <= vals.length; col++) {
+          const cell = r.getCell(col); cell.border = border; cell.fill = fill(i % 2 ? "FFFFFFFF" : CREAM);
+          cell.alignment = { vertical: "middle", horizontal: col === 1 && !opt.c1 ? "left" : "center", wrapText: col === 1 && opt.wrap };
+          if (col === 1) cell.font = { bold: true, color: { argb: "FF4A120B" } };
+        }
+        return r;
+      }
+      function totalRow(ws, rowNo, vals) {
+        const r = ws.getRow(rowNo); r.values = vals.map(v => v == null ? "" : v);
+        for (let col = 1; col <= vals.length; col++) { const cell = r.getCell(col); cell.font = { bold: true, color: { argb: GOLD } }; cell.fill = fill(MAROON); cell.border = border; cell.alignment = { horizontal: col === 1 ? "left" : "center" }; }
+        return r;
+      }
+      function note(ws, rowNo, ncol, text) {
+        ws.mergeCells(rowNo, 1, rowNo, ncol);
+        const c = ws.getCell(rowNo, 1); c.value = text; c.font = { italic: true, size: 10, color: { argb: "FF6B4A3A" } }; c.alignment = { wrapText: true, vertical: "top" };
+        ws.getRow(rowNo).height = 30;
+      }
+      function chart(ws, col, row, o, wpx, hpx) {
+        const id = wb.addImage({ base64: xChart(o), extension: "png" });
+        ws.addImage(id, { tl: { col, row }, ext: { width: wpx || 640, height: hpx || 320 } });
       }
       const sorted = list => ofDay(list).slice().sort((a, b) => new Date(a.time) - new Date(b.time));
       const dd = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("ru-RU", { timeZone: TZ }); };
       const tt = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleTimeString("ru-RU", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }); };
+      const r2 = v => Math.round(v * 100) / 100, r1 = v => Math.round(v * 10) / 10;
+      const mean = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
+      const BR = BRANCHES.map(b => b.uz.replace(" filiali", ""));
+      const BRC = ["FF6B1D12", "FFD9A441", "FF2F7D5B", "FF2563EB", "FFE8503A"];
+      const hex = c => "#" + c.slice(2);
+      const brOf = x => { const s = String(x.branch || "").toLowerCase(); return BR.findIndex(b => b.toLowerCase() === s); };
+      const RATES = [["food", "Ta'm"], ["speed", "Tezlik"], ["polite", "Xushmuomala"], ["service", "Xizmat"], ["clean", "Tozalik"], ["atmos", "Muhit"]];
+      const npsOf = x => (x.nps === "" || x.nps == null || isNaN(+x.nps)) ? null : +x.nps;
+      const rateVals = (arr, k) => arr.map(x => +x[k]).filter(n => n > 0);
+      const rev = ofDay(adminData.review);
 
       // 1) Umumiy
       const sum = wb.addWorksheet("Umumiy", { properties: { tabColor: { argb: "FF6B1D12" } }, views: [{ showGridLines: false }] });
-      sum.columns = [{ width: 30 }, { width: 10 }, { width: 12 }, { width: 10 }, { width: 10 }, { width: 13 }, { width: 10 }, { width: 10 }];
+      sum.columns = [{ width: 30 }, { width: 10 }, { width: 13 }, { width: 11 }, { width: 11 }, { width: 15 }, { width: 11 }, { width: 11 }];
       titleRows(sum, "FEEDBACK HISOBOT", 8);
       header(sum, 4, ["Bo'lim", "Soni"]);
       let rn = 5;
@@ -2457,22 +2549,24 @@ html.ksp-on .kfall { visibility: hidden; }
       tot.eachCell(cell => { cell.font = { bold: true, color: { argb: GOLD } }; cell.fill = fill(MAROON); cell.border = border; }); tot.getCell(2).alignment = { horizontal: "center" };
       rn += 1;
       header(sum, rn++, ["Filial (Fikr qoldirish)", "Soni", "Tavsiya ⌀ /10", "Ta'm ⌀", "Tezlik ⌀", "Xushmuomala ⌀", "Xizmat ⌀", "Tozalik ⌀"]);
-      const rev = ofDay(adminData.review);
-      const avg = (arr, k) => { const v = arr.map(x => +x[k]).filter(n => n > 0); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : ""; };
+      const avg = (arr, k) => { const v = rateVals(arr, k); return v.length ? r1(mean(v)) : ""; };
       BRANCHES.forEach((b, i) => {
-        const name = b.uz.replace(" filiali", ""), arr = rev.filter(x => String(x.branch || "").toLowerCase() === name.toLowerCase());
-        const npsA = (() => { const v = arr.map(x => x.nps).filter(v => v !== "" && v != null && !isNaN(+v)).map(Number); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : ""; })();
+        const arr = rev.filter(x => brOf(x) === i);
+        const nv = arr.map(npsOf).filter(v => v != null), npsA = nv.length ? r1(mean(nv)) : "";
         const r = sum.getRow(rn++); r.values = [b.uz, arr.length, npsA, avg(arr, "food"), avg(arr, "speed"), avg(arr, "polite"), avg(arr, "service"), avg(arr, "clean")];
         for (let col = 1; col <= 8; col++) {
           const cell = r.getCell(col); cell.border = border; cell.fill = fill(i % 2 ? "FFFFFFFF" : CREAM); if (col > 1) cell.alignment = { horizontal: "center" };
-          if (col === 3 && cell.value !== "" && cell.value != null) { const v = cell.value; cell.fill = fill(v >= 9 ? "FFC6EFCE" : v >= 7 ? "FFFFF2B3" : "FFFFC7CE"); cell.font = { bold: true, color: { argb: v >= 9 ? "FF14532D" : v >= 7 ? "FF7A5A00" : "FF9C0006" } }; cell.numFmt = "0.0"; }
+          if (col === 3 && cell.value !== "" && cell.value != null) { const v = cell.value; cell.fill = fill(npsFill(v)); cell.font = { bold: true, color: { argb: npsFont(v) } }; cell.numFmt = "0.0"; }
           if (col > 3 && cell.value !== "" && cell.value != null) { cell.fill = fill(rateFill(cell.value)); cell.font = { bold: true, color: { argb: rateFont(cell.value) } }; cell.numFmt = "0.0"; }
         }
       });
+      rn += 1;
+      const byBr = BR.map((b, i) => rev.filter(x => brOf(x) === i).length);
+      note(sum, rn, 8, "Davr ichida " + rev.length + " ta fikr: " + BR.map((b, i) => b + " " + byBr[i]).join(", ") + ". Batafsil tahlil keyingi varaqlarda.");
 
       // 2) Har bir bo'lim alohida varaqda
       const SHEETS = {
-        review: { name: "Fikrlar", tab: "FFD9A441", cols: [["Sana", 12], ["Vaqt", 8], ["Filial", 13], ["Stol", 7], ["Tavsiya (0–10)", 10], ["Ta'm", 12], ["Tezlik", 12], ["Xushmuomala", 12], ["Xizmat", 12], ["Tozalik", 12], ["Muhit (eski)", 12], ["Yana qachon", 13], ["Menejer keldi", 10], ["Birinchi marta", 10], ["Ism", 16], ["Telefon", 16], ["Chek", 12], ["Izoh", 50]],
+        review: { name: "Fikrlar", tab: "FFD9A441", cols: [["Sana", 12], ["Vaqt", 8], ["Filial", 13], ["Stol", 7], ["Tavsiya (0–10)", 10], ["Ta'm", 12], ["Tezlik", 12], ["Xushmuomala", 12], ["Xizmat", 12], ["Tozalik", 12], ["Muhit", 12], ["Yana qachon", 13], ["Menejer keldi", 10], ["Birinchi marta", 10], ["Ism", 16], ["Telefon", 16], ["Chek", 12], ["Izoh", 50]],
           row: x => [dd(x.time), tt(x.time), x.branch, x.table, x.nps === "" || x.nps == null ? "" : +x.nps, +x.food || "", +x.speed || "", +x.polite || "", +x.service || "", +x.clean || "", +x.atmos || "", x.when, x.manager, x.first, x.name, x.phone, x.photo === "db" ? "📷 bor (admin panelda)" : x.photo && !/^XATO/.test(String(x.photo)) ? { text: "📷 Ko'rish", hyperlink: String(x.photo) } : (x.photo ? "saqlanmadi" : ""), x.msg], rate: [6, 7, 8, 9, 10, 11], nps: 5, center: [4, 5, 13, 14] },
         idea: { name: "G'oyalar", tab: "FFF97316", cols: [["Sana", 12], ["Vaqt", 8], ["Ism", 18], ["Telefon", 17], ["G'oya", 60]], row: x => [dd(x.time), tt(x.time), x.name, x.phone, x.msg] },
         partner: { name: "Hamkorlik", tab: "FFE8503A", cols: [["Sana", 12], ["Vaqt", 8], ["Kompaniya", 22], ["Ism", 18], ["Telefon", 17], ["Taklif", 50]], row: x => [dd(x.time), tt(x.time), x.company, x.name, x.phone, x.msg] },
@@ -2493,13 +2587,125 @@ html.ksp-on .kfall { visibility: hidden; }
             const cell = r.getCell(col), isRate = S.rate && S.rate.includes(col);
             cell.border = border; cell.fill = fill(i % 2 ? "FFFFFFFF" : CREAM);
             cell.alignment = { vertical: "top", wrapText: col === n, horizontal: col <= 2 || isRate || (S.center && S.center.includes(col)) ? "center" : "left" };
-            if (S.nps === col && cell.value !== "") { const v = +cell.value; cell.fill = fill(v >= 9 ? "FFC6EFCE" : v >= 7 ? "FFFFF2B3" : "FFFFC7CE"); cell.font = { bold: true, color: { argb: v >= 9 ? "FF14532D" : v >= 7 ? "FF7A5A00" : "FF9C0006" } }; }
+            if (S.nps === col && cell.value !== "") { const v = +cell.value; cell.fill = fill(npsFill(v)); cell.font = { bold: true, color: { argb: npsFont(v) } }; }
             if (cell.value && cell.value.hyperlink) cell.font = { underline: true, color: { argb: "FF1D4ED8" } };
             if (isRate && cell.value) { const v = +cell.value; cell.value = "★".repeat(v) + " " + v; cell.fill = fill(rateFill(v)); cell.font = { bold: true, color: { argb: rateFont(v) } }; }
           }
         });
         ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4 + list.length, column: n } };
       });
+
+      // 3) Filiallar tahlili
+      {
+        const ws = wb.addWorksheet("Filiallar tahlili", { properties: { tabColor: { argb: "FF2F7D5B" } }, views: [{ state: "frozen", ySplit: 4, showGridLines: false }] });
+        const H = ["Filial", "Fikrlar soni", "Ulushi %", "Tavsiya ⌀", "NPS ball", "Tavsiya qiluvchi (9–10)", "Neytral (7–8)", "Tanqidchi (0–6)", "Ta'm ⌀", "Tezlik ⌀", "Xushmuomala ⌀", "Xizmat ⌀", "Tozalik ⌀", "Muhit ⌀", "Umumiy ⌀ (5)", "Birinchi marta %", "Menejer keldi %", "Past baho (≤3) soni", "Eng kuchli tomon", "Eng zaif tomon"];
+        ws.columns = H.map((h, i) => ({ width: i === 0 ? 14 : i >= 18 ? 18 : 13 }));
+        titleRows(ws, "FILIALLAR BO‘YICHA BATAFSIL TAHLIL", H.length, true);
+        header(ws, 4, H);
+        const stat = arr => {
+          const nv = arr.map(npsOf).filter(v => v != null);
+          const pro = nv.filter(v => v >= 9).length, neu = nv.filter(v => v >= 7 && v <= 8).length, det = nv.filter(v => v <= 6).length;
+          const rt = RATES.map(([k]) => { const v = rateVals(arr, k); return v.length ? r2(mean(v)) : ""; });
+          const all = [].concat(...RATES.map(([k]) => rateVals(arr, k)));
+          const pct = (k, val) => { const a = arr.filter(x => x[k]); return a.length ? Math.round(a.filter(x => x[k] === val).length / a.length * 100) : ""; };
+          const got = RATES.map(([, nm], i) => [nm, rt[i]]).filter(p => p[1] !== "");
+          const best = got.length ? got.reduce((a, b) => b[1] > a[1] ? b : a)[0] : "", worst = got.length ? got.reduce((a, b) => b[1] < a[1] ? b : a)[0] : "";
+          return { n: arr.length, nps: nv.length ? r2(mean(nv)) : "", score: nv.length ? Math.round((pro - det) / nv.length * 100) : "", pro, neu, det, rt, all: all.length ? r2(mean(all)) : "", first: pct("first", "Ha"), mgr: pct("manager", "Ha"), low: all.filter(v => v <= 3).length, best: got.length > 1 ? best : "", worst: got.length > 1 && best !== worst ? worst : "" };
+        };
+        const paint = (r, s) => {
+          if (s.nps !== "") { const c = r.getCell(4); c.fill = fill(npsFill(s.nps)); c.font = { bold: true, color: { argb: npsFont(s.nps) } }; }
+          for (let col = 9; col <= 15; col++) { const c = r.getCell(col); if (c.value !== "" && c.value != null) { c.fill = fill(rateFill(c.value)); c.font = { bold: true, color: { argb: rateFont(c.value) } }; c.numFmt = "0.00"; } }
+          r.getCell(4).numFmt = "0.00";
+        };
+        const rows = BR.map((b, i) => stat(rev.filter(x => brOf(x) === i)));
+        rows.forEach((s, i) => {
+          const r = bodyRow(ws, 5 + i, [BR[i], s.n, rev.length ? r1(s.n / rev.length * 100) : 0, s.nps, s.score, s.pro, s.neu, s.det, ...s.rt, s.all, s.first, s.mgr, s.low, s.best, s.worst], i);
+          paint(r, s);
+        });
+        const T = stat(rev);
+        const tr = totalRow(ws, 5 + BR.length, ["JAMI", T.n, rev.length ? 100 : 0, T.nps, T.score, T.pro, T.neu, T.det, ...T.rt, T.all, T.first, T.mgr, T.low, "", ""]);
+        tr.getCell(4).numFmt = "0.00"; for (let col = 9; col <= 15; col++) tr.getCell(col).numFmt = "0.00";
+        note(ws, 7 + BR.length, 12, "NPS ball = (tavsiya qiluvchilar % − tanqidchilar %). 50 dan yuqori — juda yaxshi. Bo'sh katak: shu davrda o'sha filialdan baho kelmagan.");
+        chart(ws, 0, 8 + BR.length, { type: "bar", title: "Filiallar: tavsiya ⌀ (0–10)", cats: BR, max: 10, step: 2, series: [{ name: "Tavsiya ⌀", color: "#6B1D12", data: rows.map(s => s.nps === "" ? "" : r1(s.nps)) }] });
+        const RC = ["#6B1D12", "#D9A441", "#2F7D5B", "#2563EB", "#E8503A", "#8B5CF6"];
+        chart(ws, 8, 8 + BR.length, { type: "bar", title: "Baholar (5 ballik)", cats: BR, max: 5, step: 1, series: RATES.map(([, nm], j) => ({ name: nm, color: RC[j], data: rows.map(s => s.rt[j]) })).filter(s => s.data.some(v => v !== "")) }, 720, 360);
+      }
+
+      // 4) Kunlik dinamika
+      {
+        const days = []; for (let d = new Date(from + "T12:00:00Z"); d.toISOString().slice(0, 10) <= to; d.setUTCDate(d.getUTCDate() + 1)) days.push(d.toISOString().slice(0, 10));
+        const ws = wb.addWorksheet("Kunlik dinamika", { properties: { tabColor: { argb: "FF2563EB" } }, views: [{ state: "frozen", ySplit: 4, showGridLines: false }] });
+        const H = ["Sana", ...BR.map(b => b + " soni"), "Jami soni", "Tavsiya ⌀ (jami)", ...BR.map(b => b + " tavsiya ⌀")];
+        ws.columns = H.map(() => ({ width: 14 }));
+        titleRows(ws, "KUNLIK DINAMIKA (" + days.length + " KUN)", H.length, true);
+        header(ws, 4, H);
+        const cnt = BR.map(() => []);
+        days.forEach((k, i) => {
+          const dayRev = rev.filter(x => dayKey(x.time) === k);
+          const per = BR.map((b, j) => dayRev.filter(x => brOf(x) === j));
+          per.forEach((a, j) => cnt[j].push(a.length));
+          const nAvg = a => { const v = a.map(npsOf).filter(v => v != null); return v.length ? r2(mean(v)) : ""; };
+          const r = bodyRow(ws, 5 + i, [fmtDay(k).replace(" (bugun)", ""), ...per.map(a => a.length || ""), dayRev.length || "", nAvg(dayRev), ...per.map(nAvg)], i, { c1: true });
+          for (let col = 2 + BR.length + 1; col <= H.length; col++) { const c = r.getCell(col); if (c.value !== "") { c.numFmt = "0.00"; c.fill = fill(npsFill(c.value)); c.font = { color: { argb: npsFont(c.value) } }; } }
+        });
+        const nvAll = rev.map(npsOf).filter(v => v != null);
+        const tr = totalRow(ws, 5 + days.length, ["JAMI", ...cnt.map(a => a.reduce((s, v) => s + v, 0)), rev.length, nvAll.length ? r2(mean(nvAll)) : "", ...BR.map(() => "")]);
+        tr.getCell(BR.length + 3).numFmt = "0.00";
+        chart(ws, 0, 7 + days.length, { type: "line", title: "Kunlik fikrlar soni (filiallar)", cats: days.map(k => k.slice(8, 10) + "." + k.slice(5, 7)), series: BR.map((b, j) => ({ name: b, color: hex(BRC[j]), data: cnt[j] })) }, 760, 380);
+      }
+
+      // 5) Izohlar tahlili
+      {
+        const ws = wb.addWorksheet("Izohlar tahlili", { properties: { tabColor: { argb: "FF8B5CF6" } }, views: [{ state: "frozen", ySplit: 4, showGridLines: false }] });
+        const H = ["Izoh", ...BR, "Jami", "Turi"];
+        ws.columns = [{ width: 50 }, ...BR.map(() => ({ width: 12 })), { width: 10 }, { width: 12 }];
+        titleRows(ws, "MIJOZ IZOHLARI: FILIALLAR KESIMIDA", H.length, true);
+        header(ws, 4, H);
+        const g = new Map();
+        rev.forEach(x => {
+          const t = String(x.msg || "").trim(); if (!t) return;
+          const key = t.toLowerCase().replace(/[‘’ʻʼ`]/g, "'").replace(/[.!,\s]+$/g, "").replace(/\s+/g, " ");
+          if (!g.has(key)) g.set(key, { text: t, br: BR.map(() => 0), list: [] });
+          const e = g.get(key), bi = brOf(x); if (bi >= 0) e.br[bi]++; e.list.push(x);
+        });
+        // Turi: shu izohni yozganlar qo'ygan baholar bo'yicha
+        const kind = list => {
+          const nv = list.map(npsOf).filter(v => v != null), rt = [].concat(...list.map(x => RATES.map(([k]) => +x[k]).filter(n => n > 0)));
+          const n = nv.length ? mean(nv) : null, m = rt.length ? Math.min(...rt) : null;
+          if ((n != null && n <= 6) || (m != null && m <= 2)) return "Tanqid";
+          if ((n == null || n >= 9) && (m == null || m >= 4)) return "Maqtov";
+          return "Aralash";
+        };
+        const items = [...g.values()].map(e => ({ ...e, n: e.list.length, k: kind(e.list) })).sort((a, b) => b.n - a.n || a.text.localeCompare(b.text));
+        if (!items.length) { ws.mergeCells(5, 1, 5, H.length); const e = ws.getCell(5, 1); e.value = "Bu davrda izoh yozilmagan"; e.alignment = { horizontal: "center" }; e.font = { italic: true, color: { argb: "FF8A7A70" } }; }
+        items.forEach((e, i) => {
+          const r = bodyRow(ws, 5 + i, [e.text, ...e.br, e.n, e.k], i, { wrap: true });
+          r.getCell(1).font = { color: { argb: "FF3D2D27" } };
+          const kc = r.getCell(H.length); kc.font = { bold: true, color: { argb: e.k === "Maqtov" ? "FF14532D" : e.k === "Tanqid" ? "FF9C0006" : "FF7A5A00" } }; kc.fill = fill(e.k === "Maqtov" ? "FFC6EFCE" : e.k === "Tanqid" ? "FFFFC7CE" : "FFFFF2B3");
+          r.getCell(H.length - 1).font = { bold: true };
+        });
+        if (items.length) {
+          const tr = totalRow(ws, 5 + items.length, ["JAMI (" + items.length + " xil izoh)", ...BR.map((b, j) => items.reduce((s, e) => s + e.br[j], 0)), items.reduce((s, e) => s + e.n, 0), ""]);
+          tr.getCell(1).alignment = { horizontal: "left" };
+          note(ws, 7 + items.length, H.length, "Turi: izoh yozgan mijozning bahosiga qarab. Maqtov: tavsiya 9–10 va baholar 4–5. Tanqid: tavsiya 0–6 yoki biror baho 1–2. Qolganlari: Aralash.");
+        }
+      }
+
+      // 6) Qaytish niyati
+      {
+        const W = ["Ertaga", "Shu hafta", "Shu oy", "Keyinroq", "Bilmayman"];
+        const ws = wb.addWorksheet("Qaytish niyati", { properties: { tabColor: { argb: "FFE8503A" } }, views: [{ state: "frozen", ySplit: 4, showGridLines: false }] });
+        const H = ["Filial", ...W, "Javob bermagan", "Jami"];
+        ws.columns = H.map(() => ({ width: 14 }));
+        titleRows(ws, "MIJOZLAR YANA QACHON KELADI", H.length, true);
+        header(ws, 4, H);
+        const row = arr => { const c = W.map(w => arr.filter(x => String(x.when || "").trim() === w).length); return [...c, arr.length - c.reduce((a, b) => a + b, 0), arr.length]; };
+        const data = BR.map((b, i) => row(rev.filter(x => brOf(x) === i)));
+        data.forEach((d, i) => bodyRow(ws, 5 + i, [BR[i], ...d], i));
+        totalRow(ws, 5 + BR.length, ["JAMI", ...row(rev)]);
+        const WC = ["#2F7D5B", "#7BC47F", "#D9A441", "#E8503A", "#B9A38F"];
+        chart(ws, 0, 6 + BR.length, { type: "stack", title: "Qaytish niyati", cats: BR, series: W.map((w, j) => ({ name: w, color: WC[j], data: data.map(d => d[j]) })) });
+      }
 
       const buf = await wb.xlsx.writeBuffer();
       const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
