@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
   // Yangi versiya chiqqan bo'lsa, sahifani avtomatik yangilaydi
-  const APP_VERSION = "20261215101550";
+  const APP_VERSION = "20261215102149";
   window.kVer = fetch("version.json?t=" + Date.now(), { cache: "no-store" })
     .then(r => r.json())
     .then(j => {
@@ -2499,8 +2499,9 @@ html.ksp-on .kfall { visibility: hidden; }
       const wb = new ExcelJS.Workbook(); wb.creator = "Kamolon Osh markazi";
       const MAROON = "FF4A120B", GOLD = "FFF6D9A0", CREAM = "FFFFF8EC", LINE = "FFE7D3BC";
       const [from, to] = xRange();
-      const ofDay = list => (list || []).filter(x => { const k = dayKey(x.time); return k >= from && k <= to; });
-      const hasNam = Object.keys(CAT_NAMES).some(c => ofDay(adminData[c]).some(x => x.sample));
+      // Excel'ga faqat haqiqiy mijozlar fikrlari tushadi (namunalar kirmaydi)
+      const ofDay = list => (list || []).filter(x => { if (x.sample) return false; const k = dayKey(x.time); return k >= from && k <= to; });
+      const hasNam = false;
       const period = fmtDay(from).replace(" (bugun)", "") + (to !== from ? " – " + fmtDay(to).replace(" (bugun)", "") : "");
       const side = { style: "thin", color: { argb: LINE } };
       const border = { top: side, left: side, bottom: side, right: side };
@@ -2779,7 +2780,7 @@ html.ksp-on .kfall { visibility: hidden; }
   }
   function xUpd() {
     const [a, z] = xRange(), f = k => fmtDay(k).replace(" (bugun)", "");
-    let n = 0; if (adminData) Object.keys(CAT_NAMES).forEach(c => n += (adminData[c] || []).filter(x => { const k = dayKey(x.time); return k >= a && k <= z; }).length);
+    let n = 0; if (adminData) Object.keys(CAT_NAMES).forEach(c => n += (adminData[c] || []).filter(x => { const k = dayKey(x.time); return !x.sample && k >= a && k <= z; }).length);
     $("xlsPeriod").textContent = f(a) + " – " + f(z) + (adminData ? " • " + n + " ta feedback" : "");
     let ns = 0; if (adminData) Object.keys(CAT_NAMES).forEach(c => ns += (adminData[c] || []).filter(x => x.sample).length);
     $("namBtn").textContent = namOn() ? "🧪 Namuna ma'lumotlar qo'shilgan (" + ns + " ta) · Olib tashlash" : "🧪 Namuna ma'lumotlarni qo'shish (Excel namunasidan)";
