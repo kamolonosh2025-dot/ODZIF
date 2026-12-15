@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
   // Yangi versiya chiqqan bo'lsa, sahifani avtomatik yangilaydi
-  const APP_VERSION = "20261215102149";
+  const APP_VERSION = "20261215110428";
   window.kVer = fetch("version.json?t=" + Date.now(), { cache: "no-store" })
     .then(r => r.json())
     .then(j => {
@@ -1734,7 +1734,6 @@ html.ksp-on .kfall { visibility: hidden; }
       </div>
       <div class="xper" id="xlsPeriod"></div>
       <button type="button" class="axls" id="xlsBtn"><b>⬇ Yuklab olish</b></button>
-      <button type="button" class="nambtn" id="namBtn"></button>
     </div>
     <div class="grid" id="adminTiles" style="margin-top:18px"></div>
   </section>
@@ -2759,7 +2758,7 @@ html.ksp-on .kfall { visibility: hidden; }
     } finally { btn.classList.remove("busy"); }
   }
   $("xlsBtn").addEventListener("click", exportXls);
-  $("namBtn").addEventListener("click", async () => {
+  if ($("namBtn")) $("namBtn").addEventListener("click", async () => {
     const on = namOn();
     if (on && !confirm("Namuna ma'lumotlar admin paneldan olib tashlansinmi? Haqiqiy fikrlarga tegilmaydi.")) return;
     try { localStorage.setItem("kamolon_namuna", on ? "off" : "on"); if (!on) localStorage.removeItem("kamolon_namuna_del"); } catch (_) {}
@@ -2783,7 +2782,7 @@ html.ksp-on .kfall { visibility: hidden; }
     let n = 0; if (adminData) Object.keys(CAT_NAMES).forEach(c => n += (adminData[c] || []).filter(x => { const k = dayKey(x.time); return !x.sample && k >= a && k <= z; }).length);
     $("xlsPeriod").textContent = f(a) + " – " + f(z) + (adminData ? " • " + n + " ta feedback" : "");
     let ns = 0; if (adminData) Object.keys(CAT_NAMES).forEach(c => ns += (adminData[c] || []).filter(x => x.sample).length);
-    $("namBtn").textContent = namOn() ? "🧪 Namuna ma'lumotlar qo'shilgan (" + ns + " ta) · Olib tashlash" : "🧪 Namuna ma'lumotlarni qo'shish (Excel namunasidan)";
+    if ($("namBtn")) $("namBtn").textContent = namOn() ? "🧪 Namuna ma'lumotlar qo'shilgan (" + ns + " ta) · Olib tashlash" : "🧪 Namuna ma'lumotlarni qo'shish (Excel namunasidan)";
   }
   (() => {
     const m = today().slice(0, 7);
