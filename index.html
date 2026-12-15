@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
   // Yangi versiya chiqqan bo'lsa, sahifani avtomatik yangilaydi
-  const APP_VERSION = "20261215100225";
+  const APP_VERSION = "20261215100821";
   window.kVer = fetch("version.json?t=" + Date.now(), { cache: "no-store" })
     .then(r => r.json())
     .then(j => {
@@ -820,34 +820,6 @@ body.am .xcard .dcf input { border-color: #9fd3b2; background: #fff; }
 body.am .xper { margin: 10px 2px 0; color: #2f6b45; font-weight: 700; font-size: .88rem; }
 body.am .xcard .axls { justify-content: center; margin-top: 10px; height: 48px; padding: 0; background: linear-gradient(180deg, #23824f, #17643b); border: 0; color: #fff; box-shadow: 0 12px 22px -14px rgba(20,90,50,.9); }
 body.am .xcard .axls b { font-size: 1rem; }
-body.am .xcard .arep { margin-top: 8px; background: linear-gradient(180deg, #7a2416, #4a120b); box-shadow: 0 12px 22px -14px rgba(74,18,11,.9); }
-.xrep { display: none; }
-body.am .xrep:not([hidden]) { display: block; margin-top: 14px; padding: 14px; border-radius: 18px; border: 1.5px solid #e7d3bc; background: #fff; box-shadow: 0 12px 24px -18px rgba(60,20,10,.5); }
-body.am .xrep .rhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid #f0e4d6; }
-body.am .xrep .rhead b { font-size: 1.15rem; color: #4a120b; }
-body.am .xrep .rhead span { color: #6b4a3a; font-weight: 600; font-size: .88rem; }
-body.am .xrep .rclose { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #f8ece4; color: #4a120b; font-size: 1rem; cursor: pointer; }
-body.am .xrep h3 { margin: 18px 0 8px; font-size: 1rem; color: #4a120b; }
-body.am .xrep .rkpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
-body.am .xrep .rkpi div { padding: 10px 6px; border-radius: 12px; background: #fff8ec; text-align: center; border: 1px solid #f0e4d6; }
-body.am .xrep .rkpi b { display: block; font-size: 1.35rem; color: #4a120b; }
-body.am .xrep .rkpi span { font-size: .75rem; color: #6b4a3a; }
-body.am .xrep .rkpi b.g { color: #14532d; } body.am .xrep .rkpi b.y { color: #7a5a00; } body.am .xrep .rkpi b.r { color: #9c0006; }
-body.am .xrep .rtw { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e7d3bc; border-radius: 10px; }
-body.am .xrep .rt { border-collapse: collapse; width: 100%; font-size: .82rem; white-space: nowrap; }
-body.am .xrep .rt th { background: #6b1d12; color: #f6d9a0; padding: 7px 8px; font-weight: 700; text-align: center; position: sticky; top: 0; }
-body.am .xrep .rt td { padding: 6px 8px; border-top: 1px solid #f0e4d6; text-align: center; color: #3d2d27; }
-body.am .xrep .rt td:first-child, body.am .xrep .rt th:first-child { text-align: left; font-weight: 700; color: #4a120b; position: sticky; left: 0; background: inherit; }
-body.am .xrep .rt th:first-child { background: #6b1d12; color: #f6d9a0; }
-body.am .xrep .rt tbody tr:nth-child(odd) { background: #fff8ec; } body.am .xrep .rt tbody tr:nth-child(even) { background: #fff; }
-body.am .xrep .rt tr.tot, body.am .xrep .rt tr.tot td { background: #4a120b; color: #f6d9a0; font-weight: 700; }
-body.am .xrep .rt td.g { background: #c6efce; color: #14532d; font-weight: 700; } body.am .xrep .rt td.y { background: #fff2b3; color: #7a5a00; font-weight: 700; } body.am .xrep .rt td.r { background: #ffc7ce; color: #9c0006; font-weight: 700; }
-body.am .xrep .rcm td:first-child { white-space: normal; min-width: 180px; font-weight: 500; color: #3d2d27; }
-body.am .xrep .rnote { margin: 6px 2px 0; font-size: .78rem; color: #6b4a3a; font-style: italic; }
-body.am .xrep .rempty { margin: 12px 0; color: #8a7a70; font-style: italic; }
-body.am .xrep .rcharts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-top: 10px; }
-body.am .xrep .rch { width: 100%; height: auto; border-radius: 10px; }
-@media (max-width: 560px) { body.am .xrep .rkpi { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) {
   body.am .shell { margin: 0; border-radius: 0; border: 0; box-shadow: none; min-height: 100vh; min-height: 100dvh; }
   body.am .ahero, body.am .actop { margin: 0 -16px 12px; }
@@ -1760,9 +1732,7 @@ html.ksp-on .kfall { visibility: hidden; }
       </div>
       <div class="xper" id="xlsPeriod"></div>
       <button type="button" class="axls" id="xlsBtn"><b>⬇ Yuklab olish</b></button>
-      <button type="button" class="axls arep" id="repBtn"><b>📊 Hisobotni shu yerda ko'rish</b></button>
     </div>
-    <div class="xrep" id="xRep" hidden></div>
     <div class="grid" id="adminTiles" style="margin-top:18px"></div>
   </section>
 
@@ -2087,6 +2057,8 @@ html.ksp-on .kfall { visibility: hidden; }
   // Fikr qoldirishda maydonlar kartalarga ko'chadi, boshqa mavzularda joyiga qaytadi
   function setLbl(wrap, key) { const sp = wrap.querySelector("label span[data-i18n]"); sp.dataset.i18n = key; sp.textContent = T[lang][key]; }
   function placeFields(isReview) {
+    // Filial savoli hamma mavzuda: fikrda kartalar orasida, boshqalarida formaning boshida
+    if (isReview) $("nps").closest(".rvc").before($("brCard")); else $("fields").prepend($("brCard"));
     if (isReview) {
       $("rvComment").append($("msgWrap"), $("nameWrap"), $("tableWrap"));
       $("rvContact").insertBefore($("phoneWrap"), $("chekNote"));
@@ -2173,12 +2145,12 @@ html.ksp-on .kfall { visibility: hidden; }
     clearErrs();
 
     let text = m.head + "\n" + m.cat + ": " + t["c_" + cat + "_t"] + "\n" + m.lang + ": " + t.code + "\n";
-    if (cat === "review" && branch < 0) {
+    if (branch < 0) {
       $("brCard").classList.add("err");
       $("brCard").scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    if (cat === "review") text += m.branch + ": " + t.center + "-" + BRANCHES[branch][lang] + "\n";
+    text += m.branch + ": " + t.center + "-" + BRANCHES[branch][lang] + "\n";
     if (cat === "review") {
       const U = T.uz;
       if (rv.nps !== "") text += U.qNps + " " + rv.nps + "/10\n";
@@ -2200,7 +2172,7 @@ html.ksp-on .kfall { visibility: hidden; }
 
     const entry = {
       cat, lang,
-      branch: cat === "review" ? BRANCHES[branch].uz.replace(' filiali', '') : "",
+      branch: BRANCHES[branch].uz.replace(' filiali', ''),
       table: cat === "review" ? table : "",
       food: cat === "review" ? scores.food : "",
       service: cat === "review" ? scores.service : "",
@@ -2593,15 +2565,29 @@ html.ksp-on .kfall { visibility: hidden; }
       rn += 1;
       const byBr = BR.map((b, i) => rev.filter(x => brOf(x) === i).length);
       note(sum, rn, 8, "Davr ichida " + rev.length + " ta fikr: " + BR.map((b, i) => b + " " + byBr[i]).join(", ") + ". Batafsil tahlil keyingi varaqlarda.");
+      rn += 2;
+      // Har bir bo'lim filiallar kesimida
+      const CK = ["review", "problem", "partner", "job", "idea"];
+      header(sum, rn++, ["Filial (barcha bo'limlar)", "Fikrlar", "Taklif va shikoyat", "Hamkorlik", "Ishga taklif", "G'oyalar", "JAMI"]);
+      const cnt = (c, i) => ofDay(adminData[c]).filter(x => i < 0 ? brOf(x) < 0 : brOf(x) === i).length;
+      const brList = BR.map((b, i) => [b + " filiali", i]);
+      if (CK.some(c => cnt(c, -1))) brList.push(["Filial ko'rsatilmagan", -1]);
+      brList.forEach(([nm, i], k) => {
+        const vals = CK.map(c => cnt(c, i)), r = sum.getRow(rn++); r.values = [nm, ...vals, vals.reduce((a, b) => a + b, 0)];
+        for (let col = 1; col <= 7; col++) { const cell = r.getCell(col); cell.border = border; cell.fill = fill(k % 2 ? "FFFFFFFF" : CREAM); if (col > 1) cell.alignment = { horizontal: "center" }; }
+        r.getCell(7).font = { bold: true, color: { argb: "FF6B1D12" } };
+      });
+      const tv = CK.map(c => ofDay(adminData[c]).length), tr2 = sum.getRow(rn++); tr2.values = ["JAMI", ...tv, tv.reduce((a, b) => a + b, 0)];
+      for (let col = 1; col <= 7; col++) { const cell = tr2.getCell(col); cell.font = { bold: true, color: { argb: GOLD } }; cell.fill = fill(MAROON); cell.border = border; if (col > 1) cell.alignment = { horizontal: "center" }; }
 
       // 2) Har bir bo'lim alohida varaqda
       const SHEETS = {
         review: { name: "Fikrlar", tab: "FFD9A441", cols: [["Sana", 12], ["Vaqt", 8], ["Filial", 13], ["Stol", 7], ["Tavsiya (0–10)", 10], ["Ta'm", 12], ["Tezlik", 12], ["Xushmuomala", 12], ["Xizmat", 12], ["Tozalik", 12], ["Muhit", 12], ["Yana qachon", 13], ["Menejer keldi", 10], ["Birinchi marta", 10], ["Ism", 16], ["Telefon", 16], ["Chek", 12], ["Izoh", 50]],
           row: x => [dd(x.time), tt(x.time), x.branch, x.table, x.nps === "" || x.nps == null ? "" : +x.nps, +x.food || "", +x.speed || "", +x.polite || "", +x.service || "", +x.clean || "", +x.atmos || "", x.when, x.manager, x.first, x.name, x.phone, x.photo === "db" ? "📷 bor (admin panelda)" : x.photo && !/^XATO/.test(String(x.photo)) ? { text: "📷 Ko'rish", hyperlink: String(x.photo) } : (x.photo ? "saqlanmadi" : ""), x.msg], rate: [6, 7, 8, 9, 10, 11], nps: 5, center: [4, 5, 13, 14] },
-        idea: { name: "G'oyalar", tab: "FFF97316", cols: [["Sana", 12], ["Vaqt", 8], ["Ism", 18], ["Telefon", 17], ["G'oya", 60]], row: x => [dd(x.time), tt(x.time), x.name, x.phone, x.msg] },
-        partner: { name: "Hamkorlik", tab: "FFE8503A", cols: [["Sana", 12], ["Vaqt", 8], ["Kompaniya", 22], ["Ism", 18], ["Telefon", 17], ["Taklif", 50]], row: x => [dd(x.time), tt(x.time), x.company, x.name, x.phone, x.msg] },
-        job: { name: "Ishga taklif", tab: "FF39FF14", cols: [["Sana", 12], ["Vaqt", 8], ["Ism", 18], ["Yoshi", 8], ["Lavozim", 22], ["Telefon", 17], ["Rasm", 18]], row: x => [dd(x.time), tt(x.time), x.name, x.age, x.position, x.phone, x.photo === "db" ? "bor (admin panelda)" : ""] },
-        problem: { name: "Murojaatlar", tab: "FFD9304F", cols: [["Sana", 12], ["Vaqt", 8], ["Ism", 18], ["Telefon", 17], ["Murojaat", 60]], row: x => [dd(x.time), tt(x.time), x.name, x.phone, x.msg] }
+        idea: { name: "G'oyalar", tab: "FFF97316", cols: [["Sana", 12], ["Vaqt", 8], ["Filial", 13], ["Ism", 18], ["Telefon", 17], ["G'oya", 60]], row: x => [dd(x.time), tt(x.time), x.branch || "—", x.name, x.phone, x.msg] },
+        partner: { name: "Hamkorlik", tab: "FFE8503A", cols: [["Sana", 12], ["Vaqt", 8], ["Filial", 13], ["Kompaniya", 22], ["Ism", 18], ["Telefon", 17], ["Taklif", 50]], row: x => [dd(x.time), tt(x.time), x.branch || "—", x.company, x.name, x.phone, x.msg] },
+        job: { name: "Ishga taklif", tab: "FF39FF14", cols: [["Sana", 12], ["Vaqt", 8], ["Filial", 13], ["Ism", 18], ["Yoshi", 8], ["Lavozim", 22], ["Telefon", 17], ["Rasm", 18]], row: x => [dd(x.time), tt(x.time), x.branch || "—", x.name, x.age, x.position, x.phone, x.photo === "db" ? "bor (admin panelda)" : ""] },
+        problem: { name: "Murojaatlar", tab: "FFD9304F", cols: [["Sana", 12], ["Vaqt", 8], ["Filial", 13], ["Ism", 18], ["Telefon", 17], ["Murojaat", 60]], row: x => [dd(x.time), tt(x.time), x.branch || "—", x.name, x.phone, x.msg] }
       };
       Object.keys(SHEETS).forEach(c => {
         const S = SHEETS[c], n = S.cols.length;
@@ -2749,95 +2735,6 @@ html.ksp-on .kfall { visibility: hidden; }
     } finally { btn.classList.remove("busy"); }
   }
   $("xlsBtn").addEventListener("click", exportXls);
-  // ===== Hisobotni admin panelning o'zida ko'rsatish (Excel bilan bir xil tahlil) =====
-  function xStats(from, to) {
-    const inP = x => { const k = dayKey(x.time); return k >= from && k <= to; };
-    const rev = (adminData.review || []).filter(inP);
-    const BR = BRANCHES.map(b => b.uz.replace(" filiali", ""));
-    const brOf = x => { const s = String(x.branch || "").toLowerCase(); return BR.findIndex(b => b.toLowerCase() === s); };
-    const RATES = [["food", "Ta'm"], ["speed", "Tezlik"], ["polite", "Xushmuomala"], ["service", "Xizmat"], ["clean", "Tozalik"], ["atmos", "Muhit"]];
-    const npsOf = x => (x.nps === "" || x.nps == null || isNaN(+x.nps)) ? null : +x.nps;
-    const rv = (arr, k) => arr.map(x => +x[k]).filter(n => n > 0);
-    const mean = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
-    const r2 = v => Math.round(v * 100) / 100;
-    const stat = arr => {
-      const nv = arr.map(npsOf).filter(v => v != null);
-      const pro = nv.filter(v => v >= 9).length, neu = nv.filter(v => v >= 7 && v <= 8).length, det = nv.filter(v => v <= 6).length;
-      const rt = RATES.map(([k]) => { const v = rv(arr, k); return v.length ? r2(mean(v)) : ""; });
-      const all = [].concat(...RATES.map(([k]) => rv(arr, k)));
-      const pct = (k, val) => { const a = arr.filter(x => x[k]); return a.length ? Math.round(a.filter(x => x[k] === val).length / a.length * 100) : ""; };
-      const got = RATES.map(([, nm], i) => [nm, rt[i]]).filter(p => p[1] !== "");
-      const best = got.length > 1 ? got.reduce((a, b) => b[1] > a[1] ? b : a)[0] : "", worst = got.length > 1 ? got.reduce((a, b) => b[1] < a[1] ? b : a)[0] : "";
-      return { n: arr.length, nps: nv.length ? r2(mean(nv)) : "", score: nv.length ? Math.round((pro - det) / nv.length * 100) : "", pro, neu, det, rt, all: all.length ? r2(mean(all)) : "", first: pct("first", "Ha"), mgr: pct("manager", "Ha"), low: all.filter(v => v <= 3).length, best, worst: best !== worst ? worst : "" };
-    };
-    const rows = BR.map((b, i) => stat(rev.filter(x => brOf(x) === i))), T = stat(rev);
-    const days = []; for (let d = new Date(from + "T12:00:00Z"); d.toISOString().slice(0, 10) <= to; d.setUTCDate(d.getUTCDate() + 1)) days.push(d.toISOString().slice(0, 10));
-    const nAvg = a => { const v = a.map(npsOf).filter(v => v != null); return v.length ? r2(mean(v)) : ""; };
-    const daily = days.map(k => { const dr = rev.filter(x => dayKey(x.time) === k), per = BR.map((b, j) => dr.filter(x => brOf(x) === j)); return { k, n: dr.length, nps: nAvg(dr), per: per.map(a => a.length), pnps: per.map(nAvg) }; });
-    const g = new Map();
-    rev.forEach(x => {
-      const t = String(x.msg || "").trim(); if (!t) return;
-      const key = t.toLowerCase().replace(/[‘’ʻʼ`]/g, "'").replace(/[.!,\s]+$/g, "").replace(/\s+/g, " ");
-      if (!g.has(key)) g.set(key, { text: t, br: BR.map(() => 0), list: [] });
-      const e = g.get(key), bi = brOf(x); if (bi >= 0) e.br[bi]++; e.list.push(x);
-    });
-    const kind = list => {
-      const nv = list.map(npsOf).filter(v => v != null), rt = [].concat(...list.map(x => RATES.map(([k]) => +x[k]).filter(n => n > 0)));
-      const n = nv.length ? mean(nv) : null, m = rt.length ? Math.min(...rt) : null;
-      if ((n != null && n <= 6) || (m != null && m <= 2)) return "Tanqid";
-      if ((n == null || n >= 9) && (m == null || m >= 4)) return "Maqtov";
-      return "Aralash";
-    };
-    const items = [...g.values()].map(e => ({ text: e.text, br: e.br, n: e.list.length, k: kind(e.list) })).sort((a, b) => b.n - a.n || a.text.localeCompare(b.text));
-    const W = ["Ertaga", "Shu hafta", "Shu oy", "Keyinroq", "Bilmayman"];
-    const wrow = arr => { const c = W.map(w => arr.filter(x => String(x.when || "").trim() === w).length); return [...c, arr.length - c.reduce((a, b) => a + b, 0), arr.length]; };
-    const when = BR.map((b, i) => wrow(rev.filter(x => brOf(x) === i)));
-    return { BR, RATES, rev, rows, T, days, daily, items, W, when, whenT: wrow(rev) };
-  }
-  function showReport(noScroll) {
-    const box = $("xRep");
-    if (!adminData) return;
-    const [from, to] = xRange(), S = xStats(from, to), f = k => fmtDay(k).replace(" (bugun)", "");
-    const v = x => x === "" || x == null ? "—" : x;
-    const npsC = x => x === "" ? "" : x >= 9 ? "g" : x >= 7 ? "y" : "r";
-    const rtC = x => x === "" ? "" : x >= 4.5 ? "g" : x >= 3.5 ? "y" : "r";
-    const img = o => `<img class="rch" alt="${esc(o.title)}" src="data:image/png;base64,${xChart(o)}">`;
-    const RC = ["#6B1D12", "#D9A441", "#2F7D5B", "#2563EB", "#E8503A", "#8B5CF6"], BRC = ["#6B1D12", "#D9A441", "#2F7D5B", "#2563EB", "#E8503A"], WC = ["#2F7D5B", "#7BC47F", "#D9A441", "#E8503A", "#B9A38F"];
-    const has = S.RATES.map((r, j) => S.rows.some(s => s.rt[j] !== ""));
-    const R = S.RATES.filter((r, j) => has[j]);
-    let h = `<div class="rhead"><b>📊 Hisobot</b><span>${f(from)} – ${f(to)} • ${S.rev.length} ta fikr</span><button type="button" class="rclose" aria-label="Yopish">✕</button></div>`;
-    if (!S.rev.length) { box.innerHTML = h + `<p class="rempty">Bu davrda fikr (baholash) yo'q.</p>`; box.hidden = false; box.querySelector(".rclose").onclick = () => box.hidden = true; return; }
-    // KPI
-    h += `<div class="rkpi"><div><b>${S.rev.length}</b><span>fikr</span></div><div><b class="${npsC(S.T.nps)}">${v(S.T.nps)}</b><span>tavsiya ⌀ /10</span></div><div><b>${v(S.T.score)}</b><span>NPS ball</span></div><div><b class="${rtC(S.T.all)}">${v(S.T.all)}</b><span>umumiy baho /5</span></div></div>`;
-    // 1. Filiallar tahlili
-    h += `<h3>1. Filiallar bo'yicha tahlil</h3><div class="rtw"><table class="rt"><thead><tr><th>Filial</th><th>Fikr</th><th>Ulushi %</th><th>Tavsiya ⌀</th><th>NPS ball</th><th>9–10</th><th>7–8</th><th>0–6</th>${R.map(r => `<th>${r[1]} ⌀</th>`).join("")}<th>Umumiy ⌀</th><th>1-marta %</th><th>Menejer %</th><th>Past baho (≤3)</th><th>Eng kuchli</th><th>Eng zaif</th></tr></thead><tbody>`;
-    const brRow = (name, s, tot) => `<tr${tot ? ' class="tot"' : ""}><td>${name}</td><td>${s.n}</td><td>${S.rev.length ? Math.round(s.n / S.rev.length * 1000) / 10 : 0}</td><td class="${tot ? "" : npsC(s.nps)}">${v(s.nps)}</td><td>${v(s.score)}</td><td>${s.pro}</td><td>${s.neu}</td><td>${s.det}</td>${s.rt.filter((x, j) => has[j]).map(x => `<td class="${tot ? "" : rtC(x)}">${v(x)}</td>`).join("")}<td class="${tot ? "" : rtC(s.all)}">${v(s.all)}</td><td>${v(s.first)}</td><td>${v(s.mgr)}</td><td>${s.low}</td><td>${tot ? "" : v(s.best)}</td><td>${tot ? "" : v(s.worst)}</td></tr>`;
-    h += S.rows.map((s, i) => brRow(S.BR[i], s)).join("") + brRow("JAMI", S.T, true) + `</tbody></table></div>`;
-    h += `<p class="rnote">NPS ball = tavsiya qiluvchilar % − tanqidchilar %. 50 dan yuqori — juda yaxshi.</p>`;
-    h += `<div class="rcharts">` + img({ type: "bar", title: "Filiallar: tavsiya ⌀ (0–10)", cats: S.BR, max: 10, step: 2, series: [{ name: "Tavsiya ⌀", color: "#6B1D12", data: S.rows.map(s => s.nps === "" ? "" : Math.round(s.nps * 10) / 10) }] })
-      + img({ type: "bar", title: "Baholar (5 ballik)", cats: S.BR, max: 5, step: 1, series: S.RATES.map(([, nm], j) => ({ name: nm, color: RC[j], data: S.rows.map(s => s.rt[j]) })).filter((s, j) => has[j]) }) + `</div>`;
-    // 2. Kunlik dinamika
-    h += `<h3>2. Kunlik dinamika (${S.days.length} kun)</h3><div class="rtw"><table class="rt"><thead><tr><th>Sana</th>${S.BR.map(b => `<th>${b}</th>`).join("")}<th>Jami</th><th>Tavsiya ⌀</th></tr></thead><tbody>`;
-    h += S.daily.map(d => `<tr><td>${f(d.k)}</td>${d.per.map(n => `<td>${n || ""}</td>`).join("")}<td><b>${d.n || ""}</b></td><td class="${npsC(d.nps)}">${d.nps}</td></tr>`).join("");
-    h += `<tr class="tot"><td>JAMI</td>${S.BR.map((b, j) => `<td>${S.daily.reduce((a, d) => a + d.per[j], 0)}</td>`).join("")}<td>${S.rev.length}</td><td>${v(S.T.nps)}</td></tr></tbody></table></div>`;
-    h += `<div class="rcharts">` + img({ type: "line", title: "Kunlik fikrlar soni (filiallar)", cats: S.days.map(k => k.slice(8, 10) + "." + k.slice(5, 7)), series: S.BR.map((b, j) => ({ name: b, color: BRC[j], data: S.daily.map(d => d.per[j]) })) }) + `</div>`;
-    // 3. Izohlar
-    h += `<h3>3. Mijoz izohlari (filiallar kesimida)</h3>`;
-    if (!S.items.length) h += `<p class="rempty">Bu davrda izoh yozilmagan.</p>`;
-    else {
-      h += `<div class="rtw"><table class="rt rcm"><thead><tr><th>Izoh</th>${S.BR.map(b => `<th>${b}</th>`).join("")}<th>Jami</th><th>Turi</th></tr></thead><tbody>`;
-      h += S.items.map(e => `<tr><td>${esc(e.text)}</td>${e.br.map(n => `<td>${n || ""}</td>`).join("")}<td><b>${e.n}</b></td><td class="${e.k === "Maqtov" ? "g" : e.k === "Tanqid" ? "r" : "y"}">${e.k}</td></tr>`).join("");
-      h += `</tbody></table></div><p class="rnote">Turi mijoz qo'ygan bahoga qarab: Maqtov — tavsiya 9–10 va baholar 4–5; Tanqid — tavsiya 0–6 yoki biror baho 1–2; qolgani Aralash.</p>`;
-    }
-    // 4. Qaytish niyati
-    h += `<h3>4. Mijozlar yana qachon keladi</h3><div class="rtw"><table class="rt"><thead><tr><th>Filial</th>${S.W.map(w => `<th>${w}</th>`).join("")}<th>Javobsiz</th><th>Jami</th></tr></thead><tbody>`;
-    h += S.when.map((r, i) => `<tr><td>${S.BR[i]}</td>${r.map(n => `<td>${n}</td>`).join("")}</tr>`).join("") + `<tr class="tot"><td>JAMI</td>${S.whenT.map(n => `<td>${n}</td>`).join("")}</tr></tbody></table></div>`;
-    h += `<div class="rcharts">` + img({ type: "stack", title: "Qaytish niyati", cats: S.BR, series: S.W.map((w, j) => ({ name: w, color: WC[j], data: S.when.map(r => r[j]) })) }) + `</div>`;
-    box.innerHTML = h; box.hidden = false;
-    box.querySelector(".rclose").onclick = () => box.hidden = true;
-    if (noScroll !== true) box.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-  $("repBtn").addEventListener("click", showReport);
   // Excel davri: oydan oygacha yoki kundan kungacha
   let xMode = "m";
   function xRange() {
@@ -2855,7 +2752,6 @@ html.ksp-on .kfall { visibility: hidden; }
     const [a, z] = xRange(), f = k => fmtDay(k).replace(" (bugun)", "");
     let n = 0; if (adminData) Object.keys(CAT_NAMES).forEach(c => n += (adminData[c] || []).filter(x => { const k = dayKey(x.time); return k >= a && k <= z; }).length);
     $("xlsPeriod").textContent = f(a) + " – " + f(z) + (adminData ? " • " + n + " ta feedback" : "");
-    if (adminData && $("xRep") && !$("xRep").hidden) showReport(true);
   }
   (() => {
     const m = today().slice(0, 7);
@@ -2940,7 +2836,7 @@ html.ksp-on .kfall { visibility: hidden; }
   }
 
   $("alistBack").addEventListener("click", () => {
-    if (view.cat === "review" && view.br) view.br = null; else { view.screen = "admin"; view.cat = null; }
+    if (view.br) view.br = null; else { view.screen = "admin"; view.cat = null; }
     saveView(); render(); window.scrollTo(0, 0);
   });
 
@@ -3071,23 +2967,31 @@ html.ksp-on .kfall { visibility: hidden; }
     $("alistHead").dataset.cat = c;
     $("alistIcon").innerHTML = '<use href="#' + ICONS[c] + '"/>';
     $("alistTitle").textContent = CAT_NAMES[c];
-    // Fikrlar: avval filiallar ro'yxati
-    if (c === "review" && !br) {
+    // Har bir bo'limda avval filiallar ro'yxati
+    if (!br) {
       kBulkSet(c, list);
       $("items").innerHTML = BRANCHES.map(b => {
         const key = b.uz.replace(" filiali", "");
         const n = list.filter(x => x.branch === key).length;
-        return `<button class="tile" data-br="${esc(key)}" data-cat="review">
+        return `<button class="tile" data-br="${esc(key)}" data-cat="${c}">
           <div class="ico"><svg class="i"><use href="#ic-pin"/></svg></div>
           <div class="t"><small class="tsub">Kamolon Osh markazi</small>${esc(b.uz)}</div>
           <div class="d"><span class="count">${n}</span> ta feedback</div>
         </button>`;
-      }).join("");
+      }).join("") + (() => {
+        const n = list.filter(x => !BRANCHES.some(b => b.uz.replace(" filiali", "") === x.branch)).length;
+        return n ? `<button class="tile" data-br="-" data-cat="${c}">
+          <div class="ico"><svg class="i"><use href="#ic-pin"/></svg></div>
+          <div class="t"><small class="tsub">Eski murojaatlar</small>Filial ko'rsatilmagan</div>
+          <div class="d"><span class="count">${n}</span> ta feedback</div>
+        </button>` : "";
+      })();
       $("items").querySelectorAll("[data-br]").forEach(btn => btn.addEventListener("click", () => {
         view.br = btn.dataset.br; saveView(); renderList(); window.scrollTo(0, 0);
       }));
     } else {
-      if (c === "review") { list = list.filter(x => x.branch === br); $("alistTitle").textContent = br + " filiali"; }
+      if (br === "-") { list = list.filter(x => !BRANCHES.some(b => b.uz.replace(" filiali", "") === x.branch)); $("alistTitle").textContent = CAT_NAMES[c] + ": filial ko'rsatilmagan"; }
+      else { list = list.filter(x => x.branch === br); $("alistTitle").textContent = br + " filiali · " + CAT_NAMES[c]; }
       kBulkSet(c, list);
       $("items").innerHTML = list.length ? list.map(x => `
         <div class="entry" data-id="${esc(x.id)}" data-cat="${c}">
