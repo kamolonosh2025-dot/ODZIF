@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
   // Yangi versiya chiqqan bo'lsa, sahifani avtomatik yangilaydi
-  const APP_VERSION = "20261215100821";
+  const APP_VERSION = "20261215101550";
   window.kVer = fetch("version.json?t=" + Date.now(), { cache: "no-store" })
     .then(r => r.json())
     .then(j => {
@@ -820,6 +820,8 @@ body.am .xcard .dcf input { border-color: #9fd3b2; background: #fff; }
 body.am .xper { margin: 10px 2px 0; color: #2f6b45; font-weight: 700; font-size: .88rem; }
 body.am .xcard .axls { justify-content: center; margin-top: 10px; height: 48px; padding: 0; background: linear-gradient(180deg, #23824f, #17643b); border: 0; color: #fff; box-shadow: 0 12px 22px -14px rgba(20,90,50,.9); }
 body.am .xcard .axls b { font-size: 1rem; }
+body.am .nambtn { display: block; width: 100%; margin-top: 8px; padding: 9px 12px; border-radius: 12px; border: 1.5px dashed #d9a441; background: #fff8ec; color: #7a5a00; font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; }
+.chip.nam { background: #fff2b3 !important; color: #7a5a00 !important; font-weight: 800; }
 @media (max-width: 560px) {
   body.am .shell { margin: 0; border-radius: 0; border: 0; box-shadow: none; min-height: 100vh; min-height: 100dvh; }
   body.am .ahero, body.am .actop { margin: 0 -16px 12px; }
@@ -1732,6 +1734,7 @@ html.ksp-on .kfall { visibility: hidden; }
       </div>
       <div class="xper" id="xlsPeriod"></div>
       <button type="button" class="axls" id="xlsBtn"><b>⬇ Yuklab olish</b></button>
+      <button type="button" class="nambtn" id="namBtn"></button>
     </div>
     <div class="grid" id="adminTiles" style="margin-top:18px"></div>
   </section>
@@ -2244,6 +2247,7 @@ html.ksp-on .kfall { visibility: hidden; }
   setTimeout(flushOutbox, 1500);
 
   async function deleteEntry(pin, cat, id) {
+    if (/^namuna-/.test(String(id))) { namHide([id]); return; }
     if (API_URL) {
       const r = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "delete", pin, cat, id }) });
       const j = await r.json();
@@ -2253,17 +2257,35 @@ html.ksp-on .kfall { visibility: hidden; }
     if (pin !== LOCAL_PIN) throw new Error("pin");
     try { localStorage.setItem(LS_KEY, JSON.stringify(localEntries().filter(x => String(x.id) !== String(id)))); } catch (_) {}
   }
+  // Namuna ma'lumotlar (Excel namunasidagi 143 ta fikr va boshqalar): "NAMUNA" belgisi bilan qo'shiladi
+  let namunaP = null;
+  const namOn = () => { try { return localStorage.getItem("kamolon_namuna") !== "off"; } catch (_) { return true; } };
+  const namDel = () => { try { return new Set(JSON.parse(localStorage.getItem("kamolon_namuna_del") || "[]")); } catch (_) { return new Set(); } };
+  function namHide(ids) { const s = namDel(); ids.forEach(i => s.add(String(i))); try { localStorage.setItem("kamolon_namuna_del", JSON.stringify([...s])); } catch (_) {} }
+  async function withNamuna(d) {
+    for (const k in d) if (Array.isArray(d[k])) d[k] = d[k].filter(x => !x.sample);
+    if (!namOn()) return d;
+    try {
+      if (!namunaP) namunaP = fetch("namuna.json?v=" + APP_VERSION).then(r => r.json()).catch(e => { namunaP = null; throw e; });
+      const S = await namunaP, del = namDel();
+      for (const k in S) {
+        const add = S[k].filter(x => !del.has(String(x.id))).map(x => Object.assign({}, x));
+        d[k] = (d[k] || []).concat(add).sort((a, b) => new Date(b.time) - new Date(a.time));
+      }
+    } catch (_) {}
+    return d;
+  }
   async function loadEntries(pin) {
     if (API_URL) {
       const r = await fetch(API_URL + "?action=list&pin=" + encodeURIComponent(pin));
       let j; try { j = await r.json(); } catch (_) { throw new Error("auth"); } // JSON emas: Google ruxsat sahifasini qaytardi
       if (!j.ok) throw new Error(j.error || "load");
-      return Object.assign({ job: [] }, j.entries);
+      return withNamuna(Object.assign({ job: [] }, j.entries));
     }
     if (pin !== LOCAL_PIN) throw new Error("pin");
     const res = { review: [], idea: [], partner: [], problem: [], job: [] };
     localEntries().slice().reverse().forEach(x => res[x.cat] && res[x.cat].push(x));
-    return res;
+    return withNamuna(res);
   }
 
   // ===== Admin panel =====
@@ -2478,6 +2500,7 @@ html.ksp-on .kfall { visibility: hidden; }
       const MAROON = "FF4A120B", GOLD = "FFF6D9A0", CREAM = "FFFFF8EC", LINE = "FFE7D3BC";
       const [from, to] = xRange();
       const ofDay = list => (list || []).filter(x => { const k = dayKey(x.time); return k >= from && k <= to; });
+      const hasNam = Object.keys(CAT_NAMES).some(c => ofDay(adminData[c]).some(x => x.sample));
       const period = fmtDay(from).replace(" (bugun)", "") + (to !== from ? " – " + fmtDay(to).replace(" (bugun)", "") : "");
       const side = { style: "thin", color: { argb: LINE } };
       const border = { top: side, left: side, bottom: side, right: side };
@@ -2491,7 +2514,7 @@ html.ksp-on .kfall { visibility: hidden; }
         ws.pageSetup = { orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: .4, right: .4, top: .5, bottom: .5, header: .3, footer: .3 } };
         const t = ws.getCell(1, 1); t.value = full ? title : "KAMOLON OSH MARKAZI — " + title; t.font = { bold: true, size: 15, color: { argb: GOLD } }; t.fill = fill(MAROON); t.alignment = { vertical: "middle", horizontal: "center" };
         ws.getRow(1).height = 30;
-        const d = ws.getCell(2, 1); d.value = "Davr: " + period + "   •   Yuklab olingan: " + new Date().toLocaleString("ru-RU", { timeZone: TZ }); d.font = { italic: true, size: 10, color: { argb: "FF6B4A3A" } }; d.fill = fill("FFFBEFD9"); d.alignment = { horizontal: "center" };
+        const d = ws.getCell(2, 1); d.value = "Davr: " + period + (hasNam ? "   •   NAMUNA ma'lumotlar qo'shilgan" : "") + "   •   Yuklab olingan: " + new Date().toLocaleString("ru-RU", { timeZone: TZ }); d.font = { italic: true, size: 10, color: { argb: "FF6B4A3A" } }; d.fill = fill("FFFBEFD9"); d.alignment = { horizontal: "center" };
       }
       function header(ws, rowNo, names) {
         const r = ws.getRow(rowNo); r.values = names; r.height = names.some(h => h.length > 12) ? 44 : 26;
@@ -2735,6 +2758,12 @@ html.ksp-on .kfall { visibility: hidden; }
     } finally { btn.classList.remove("busy"); }
   }
   $("xlsBtn").addEventListener("click", exportXls);
+  $("namBtn").addEventListener("click", async () => {
+    const on = namOn();
+    if (on && !confirm("Namuna ma'lumotlar admin paneldan olib tashlansinmi? Haqiqiy fikrlarga tegilmaydi.")) return;
+    try { localStorage.setItem("kamolon_namuna", on ? "off" : "on"); if (!on) localStorage.removeItem("kamolon_namuna_del"); } catch (_) {}
+    if (adminData) { adminData = await withNamuna(adminData); try { localStorage.setItem("kamolon_cache", JSON.stringify({ pin: adminPin, data: adminData })); } catch (_) {} render(); }
+  });
   // Excel davri: oydan oygacha yoki kundan kungacha
   let xMode = "m";
   function xRange() {
@@ -2752,6 +2781,8 @@ html.ksp-on .kfall { visibility: hidden; }
     const [a, z] = xRange(), f = k => fmtDay(k).replace(" (bugun)", "");
     let n = 0; if (adminData) Object.keys(CAT_NAMES).forEach(c => n += (adminData[c] || []).filter(x => { const k = dayKey(x.time); return k >= a && k <= z; }).length);
     $("xlsPeriod").textContent = f(a) + " – " + f(z) + (adminData ? " • " + n + " ta feedback" : "");
+    let ns = 0; if (adminData) Object.keys(CAT_NAMES).forEach(c => ns += (adminData[c] || []).filter(x => x.sample).length);
+    $("namBtn").textContent = namOn() ? "🧪 Namuna ma'lumotlar qo'shilgan (" + ns + " ta) · Olib tashlash" : "🧪 Namuna ma'lumotlarni qo'shish (Excel namunasidan)";
   }
   (() => {
     const m = today().slice(0, 7);
@@ -3001,6 +3032,7 @@ html.ksp-on .kfall { visibility: hidden; }
             <span class="chip when">🕒 ${isRange() ? fmtDay(dayKey(x.time)).replace(" (bugun)", "") + " · " : ""}${fmtTime(x.time)}</span>
             ${x.table ? `<span class="chip">Stol ${esc(x.table)}</span>` : ""}
             ${x.branch && c !== "review" ? `<span class="chip">${esc(x.branch)}</span>` : ""}
+            ${x.sample ? `<span class="chip nam">NAMUNA</span>` : ""}
           </div>
           ${c === "review" ? reviewBlock(x) : infoBlock(x, c)}
           ${c !== "review" ? "" : x.msg ? `<div class="msg">${esc(x.msg)}</div>` : ""}
@@ -3022,6 +3054,8 @@ html.ksp-on .kfall { visibility: hidden; }
     b.innerHTML = "🗑 " + (isRange() ? "Shu kunlardagi" : "Shu kundagi") + " hammasini o'chirish <b>(" + list.length + " ta)</b>";
   }
   async function kDelMany(c, ids) {
+    const nam = ids.filter(i => /^namuna-/.test(String(i))); if (nam.length) namHide(nam);
+    ids = ids.filter(i => !/^namuna-/.test(String(i))); if (!ids.length) return;
     const r = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "deleteMany", pin: adminPin, cat: c, ids }) });
     const j = await r.json();
     if (j.ok) return;
