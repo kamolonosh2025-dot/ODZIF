@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <script>
   // Yangi versiya chiqqan bo'lsa, sahifani avtomatik yangilaydi
-  const APP_VERSION = "20261215122206";
+  const APP_VERSION = "20261223171702";
   window.kVer = fetch("version.json?t=" + Date.now(), { cache: "no-store" })
     .then(r => r.json())
     .then(j => {
@@ -1367,6 +1367,7 @@ body.am .call { background: var(--go) !important; color: #fff !important; }
 #ksplash .ksp-o.gone { opacity: 0; }
 @keyframes kspo { to { transform: translate(-50%, -50%) rotate(360deg); } }
 #ksplash .kspw { position: absolute; left: 50%; top: 50%; width: var(--S); height: var(--S); margin: calc(var(--S) / -2) 0 0 calc(var(--S) / -2); }
+#ksplash .kspw { will-change: transform; }
 #ksplash .kspw.spin { animation: ksps 1.1s cubic-bezier(.3,.05,.2,1) forwards; }
 #ksplash .kspw i { position: absolute; left: 0; top: 0; background-image: url(img/brand/osh-plate-720.webp); background-repeat: no-repeat; backface-visibility: hidden; will-change: transform; }
 #ksplash .kspw img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
@@ -1391,7 +1392,11 @@ html.ksp-on .kfall { visibility: hidden; }
   const wr = document.getElementById("kspw"), cv = document.getElementById("kspg"), img = new Image();
   img.src = "img/brand/osh-plate-720.webp";
   const finish = () => { setTimeout(() => document.documentElement.classList.add("ksp-show"), 700); wr.classList.add("full", "spin"); cv.style.display = "none"; setTimeout(end, 1800); };
-  const DUR = 700, MAXD = 200;
+  const DUR = 700, MAXD = 200, SPIN = 1100;
+  // CSS cubic-bezier(.3,.05,.2,1) — aylanish avvalgidek, lekin endi WebGL ichida (DOM almashmaydi, qotmaydi)
+  const bz = (p1, p2) => q => { const B = (t, a, b) => 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t; let lo = 0, hi = 1, t = q; for (let i = 0; i < 22; i++) { t = (lo + hi) / 2; if (B(t, p1[0], p2[0]) < q) lo = t; else hi = t; } return B(t, p1[1], p2[1]); };
+  const spinE = bz([.3, .05], [.2, 1]);
+  let bmp = null; // rasm fon oqimida ochiladi (asosiy oqim to'xtamaydi)
   // 1500 bo'lak: WebGL — hammasi bitta chizishda GPU'da hisoblanadi, telefonda qotmaydi
   const goGL = (W, H, S, N) => {
     const dpr = Math.min(window.devicePixelRatio || 1, N < 56 ? 1 : 1.5);
@@ -1411,7 +1416,7 @@ html.ksp-on .kfall { visibility: hidden; }
     }
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const pr = gl.createProgram();
-    gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 a_s,a_t,a_c,a_uv;attribute float a_r,a_d;uniform float u_t,u_cell,u_dur;uniform vec2 u_res;varying vec2 v_uv;void main(){float k=clamp((u_t-a_d)/u_dur,0.,1.);float e=1.-pow(1.-k,3.);vec2 p=mix(a_s,a_t,e);float an=a_r*(1.-e);float z=(u_cell+1.)*mix(.4,1.,e);vec2 c=a_c*z;c=vec2(c.x*cos(an)-c.y*sin(an),c.x*sin(an)+c.y*cos(an));p+=c;gl_Position=vec4(p.x*2./u_res.x,-p.y*2./u_res.y,0.,1.);v_uv=a_uv;}"));
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 a_s,a_t,a_c,a_uv;attribute float a_r,a_d;uniform float u_t,u_cell,u_dur,u_a;uniform vec2 u_res;varying vec2 v_uv;void main(){float k=clamp((u_t-a_d)/u_dur,0.,1.);float e=1.-pow(1.-k,3.);vec2 p=mix(a_s,a_t,e);float an=a_r*(1.-e);float z=(u_cell+1.)*mix(.4,1.,e);vec2 c=a_c*z;c=vec2(c.x*cos(an)-c.y*sin(an),c.x*sin(an)+c.y*cos(an));p+=c;float ca=cos(u_a),sa=sin(u_a);p=vec2(p.x*ca-p.y*sa,p.x*sa+p.y*ca);gl_Position=vec4(p.x*2./u_res.x,-p.y*2./u_res.y,0.,1.);v_uv=a_uv;}"));
     gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "precision mediump float;uniform sampler2D u_tx;varying vec2 v_uv;void main(){gl_FragColor=texture2D(u_tx,v_uv);}"));
     gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
@@ -1422,7 +1427,7 @@ html.ksp-on .kfall { visibility: hidden; }
     // rasm oldindan (fon oqimida) ochilgan: to'g'ridan-to'g'ri GPU'ga yuboriladi
     const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp || img);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -1430,18 +1435,20 @@ html.ksp-on .kfall { visibility: hidden; }
     gl.uniform2f(gl.getUniformLocation(pr, "u_res"), W, H);
     gl.uniform1f(gl.getUniformLocation(pr, "u_cell"), cell);
     gl.uniform1f(gl.getUniformLocation(pr, "u_dur"), DUR);
-    const ut = gl.getUniformLocation(pr, "u_t"), n = vi / 10;
+    const ut = gl.getUniformLocation(pr, "u_t"), ua = gl.getUniformLocation(pr, "u_a"), n = vi / 10;
+    gl.uniform1f(ua, 0);
     if (gl.getError() !== gl.NO_ERROR) return false;
     // isitish: shader va rasm GPU'ga oldindan yuklanadi, so'ng 2 kadrdan keyin boshlanadi
     gl.uniform1f(ut, -9999); gl.drawArrays(gl.TRIANGLES, 0, n);
-    let last = 0, t = 0, warm = 2;
+    let last = 0, t = 0, warm = 3;
     const frame = now => {
       if (gone) return;
       if (warm > 0) { warm--; last = now; requestAnimationFrame(frame); return; }
       t += Math.min(now - last, 34); last = now; // telefon bir lahza band bo'lsa ham bo'laklar sakramaydi
+      const s = t - DUR - MAXD, k = s > 0 ? Math.min(s / SPIN, 1) : 0;
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.uniform1f(ut, t); gl.drawArrays(gl.TRIANGLES, 0, n);
-      if (t < DUR + MAXD) requestAnimationFrame(frame); else finish();
+      gl.uniform1f(ut, t); gl.uniform1f(ua, k < 1 ? spinE(k) * 6 * Math.PI : 0); gl.drawArrays(gl.TRIANGLES, 0, n);
+      if (k < 1) requestAnimationFrame(frame); else setTimeout(end, 1800 - SPIN);
     };
     requestAnimationFrame(frame);
     return true;
@@ -1473,11 +1480,10 @@ html.ksp-on .kfall { visibility: hidden; }
     if (started || gone) return; started = true;
     const W = sp.clientWidth, H = sp.clientHeight, S = Math.round(Math.min(W * .84, 380));
     wr.style.setProperty("--S", S + "px");
-    const full = new Image(); full.src = img.src; full.alt = ""; wr.appendChild(full);
     // Telefon kuchiga qarab: kuchli — 2500 bo'lak, o'rtacha — ~900, kuchsiz — ~380 (har doim silliq)
     const Ng = LV === 2 ? 56 : LV === 1 ? 36 : 22;
     let ok = false; try { ok = goGL(W, H, S, Ng); } catch (_) { ok = false; }
-    if (!ok) goDom(W, H, S, LV === 2 ? 20 : 12);
+    if (!ok) { const full = new Image(); full.src = img.src; full.alt = ""; wr.appendChild(full); goDom(W, H, S, LV === 2 ? 20 : 12); }
   };
   let LV = 2;
   const probe = cb => { // bir necha kadr o'lchab, telefon tezligini aniqlaymiz
@@ -1486,7 +1492,11 @@ html.ksp-on .kfall { visibility: hidden; }
       LV = med > 28 || hc <= 2 || dm <= 1 ? 0 : med > 19 || hc <= 4 || dm <= 2 ? 1 : 2; cb(); } };
     requestAnimationFrame(f);
   };
-  const ready = () => { const goNow = () => probe(go); const loaded = document.readyState === "complete" ? Promise.resolve() : new Promise(r => window.addEventListener("load", r, { once: true })); Promise.race([Promise.all([window.kVer || Promise.resolve(), loaded]), new Promise(r => setTimeout(r, 1200))]).then(goNow, goNow); };
+  // Orqadagi sahifa animatsiyadan OLDIN (oq parda ostida) chiziladi — aylanish paytida emas
+  const ready = () => { const goNow = () => { document.documentElement.classList.add("ksp-show"); requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => probe(go)))); };
+    const bp = window.createImageBitmap ? createImageBitmap(img, { premultiplyAlpha: "premultiply" }).then(b => { bmp = b; }, () => {}) : Promise.resolve();
+    const loaded = document.readyState === "complete" ? Promise.resolve() : new Promise(r => window.addEventListener("load", r, { once: true }));
+    Promise.race([Promise.all([window.kVer || Promise.resolve(), loaded, bp]), new Promise(r => setTimeout(r, 1200))]).then(goNow, goNow); };
   let rd = false; const once = () => { if (!rd) { rd = true; ready(); } };
   if (img.decode) img.decode().then(once, () => { if (img.complete && img.naturalWidth) once(); else img.onload = once; });
   else if (img.complete && img.naturalWidth) once(); else img.onload = once;
